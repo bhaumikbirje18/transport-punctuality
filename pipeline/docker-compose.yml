@@ -1,0 +1,31 @@
+services:
+  logger:
+    build: .
+    container_name: tfi-logger
+    restart: unless-stopped          # restarts after crashes and server reboots
+    env_file: .env                   # holds NTA_API_KEY (never commit this file)
+    volumes:
+      - ./data:/data                 # database lives here and survives rebuilds
+    command: ["python", "tfi_logger.py", "--db", "/data/tfi_trip_updates.db", "--interval", "60"]
+    healthcheck:                     # "healthy" = a successful poll was logged in the last 10 minutes
+      test: ["CMD", "python", "-c", "import sqlite3,sys,datetime as d; c=sqlite3.connect('file:/data/tfi_trip_updates.db?mode=ro',uri=True); r=c.execute('select max(captured_at) from poll_log where ok=1').fetchone()[0]; sys.exit(0 if r and (d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(r)).total_seconds()<600 else 1)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    logging:                         # stop log files growing forever
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  report:                            # run once a day by daily_update.sh, not started by "up"
+    build:
+      context: .
+      dockerfile: Dockerfile.report
+    profiles: ["report"]
+    volumes:
+      - ./data:/work/data:ro         # the logger's database (read-only here)
+      - ./GTFS_Realtime:/work/GTFS_Realtime:ro
+      - ./output:/work/output        # CSVs from the analysis
+      - ./site:/work/site            # the website (a git clone of your GitHub Pages repo)

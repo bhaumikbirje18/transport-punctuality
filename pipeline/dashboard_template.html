@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irish Public Transport Punctuality</title>
+<meta name="description" content="How punctual are Irish buses, rail and Luas? Delays by route and hour from the NTA’s live GTFS-Realtime feed.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Instrument+Sans:wght@400..600&family=Gaegu&display=swap">
+<style>
+:root{--page:#ecebec;--shade:#d2cfd0;--syrup:#612420;--foam:#f1dcdc;--accent:#8f5a54;--ink:#261616;--mut:#6b5d5d;--card:rgba(246,244,244,.92);--line:rgba(38,22,22,.12);--late:#a23b2a;--early:#3d7c6e;--warn:#f1dcdc;--warnfg:#612420;--bg:#ecebec;--fg:#261616;--acc:#8f5a54}
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:light}body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,.logo,.stat b,.card b{font-family:"Newsreader",Georgia,serif;font-weight:540;letter-spacing:-.025em;font-variation-settings:"opsz" 72}
+nav{position:fixed;inset:0 0 auto;z-index:5;height:76px;padding:0 clamp(16px,4vw,48px);display:flex;align-items:center;background:linear-gradient(var(--page),rgba(236,235,236,0))}
+.logo{font-size:24px;color:var(--ink);text-decoration:none}.links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:44px}.links a{font-size:12px;font-weight:500;letter-spacing:.22em;color:var(--ink);text-decoration:none}
+.pill,.tabs button.on{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-size:12px;font-weight:600;letter-spacing:.2em;text-decoration:none;margin-left:auto}
+.hero{min-height:100vh;display:flex;align-items:center;padding:110px clamp(20px,6vw,90px) 60px;background:radial-gradient(55% 50% at 82% 28%,var(--foam),transparent 70%),var(--page)}.hero>div{max-width:900px}
+.eyebrow{font-size:13px;font-weight:500;letter-spacing:.24em;color:var(--accent);margin:0 0 14px}h1{font-size:clamp(54px,11vw,150px);line-height:.92;margin:0 0 22px}h2{font-size:clamp(34px,5vw,64px);line-height:1;margin:0 0 12px}
+.lead{max-width:520px;font-size:clamp(16px,1.6vw,21px);margin:0 0 26px}.hnote{font-family:"Gaegu",cursive;font-size:30px;color:var(--accent);transform:rotate(-4deg);display:inline-flex;align-items:flex-end;gap:6px;margin:0 0 6px}.hnote svg{width:50px;height:32px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.stats{display:flex;gap:clamp(16px,3vw,44px);flex-wrap:wrap}.stat b{display:block;font-size:clamp(40px,5vw,68px);line-height:1}.stat span{color:var(--mut);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}.sec{padding:clamp(56px,9vw,110px) 0 0}.mut{color:var(--mut)}
+.note{background:var(--warn);color:var(--warnfg);border-radius:14px;padding:14px 18px;margin:0 0 30px;font-size:15px}
+.mrow{display:grid;grid-template-columns:110px 1fr;gap:4px 16px;align-items:center;margin:16px 0}.mrow>span{grid-column:2;color:var(--mut);font-size:14px}.bar{height:14px;background:var(--shade);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}.in .bar i{width:var(--w)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 18px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card{background:var(--card);border-radius:20px;padding:16px 18px;box-shadow:0 20px 50px -34px rgba(38,22,22,.3)}.card b{display:block;font-size:34px}.card span{color:var(--mut);font-size:13px}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:20px 0 10px;font-size:14px}.ctl input[type=search],.ctl input[type=number]{padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit}
+.wrap{overflow-x:auto;background:var(--card);border-radius:20px;padding:6px 10px}table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{cursor:pointer;color:var(--mut);font-weight:600;font-size:13px;user-select:none}tbody tr{cursor:pointer}tbody tr:hover,tr.sel{background:rgba(143,90,84,.1)}
+.late{color:var(--late)}.early{color:var(--early)}.badge{font-size:11px;background:var(--foam);color:var(--syrup);padding:1px 8px;border-radius:99px;margin-left:8px}
+#detail{background:var(--card);border-radius:20px;padding:18px;margin-top:14px}svg{width:100%;height:auto}svg text{fill:var(--mut);font-size:11px}ul{padding-left:1.2em}
+footer{max-width:1000px;margin:70px auto 0;padding:0 clamp(16px,4vw,32px) 48px;color:var(--mut);font-size:13px}
+.rv{opacity:0;transform:translateY(22px);transition:opacity 1s ease-out,transform 1s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+@media(max-width:700px){.links{display:none}.mrow{grid-template-columns:70px 1fr}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.bar i{transition:none}html{scroll-behavior:auto}}
+</style></head><body>
+<nav><a class="logo" href="#top">Transport Punctuality</a><span class="links"><a href="#modes">THE MODES</a><a href="#routes">ROUTES</a><a href="#quality">DATA QUALITY</a></span><a class="pill" href="#routes">EXPLORE</a></nav>
+<header class="hero" id="top"><div><p class="eyebrow rv">IRISH BUSES · RAIL · LUAS</p><h1 class="rv d1">How late is<br>your bus?</h1><p class="lead rv d2" id="lead"></p>
+<div class="hnote rv d2">real data, not timetables<svg viewBox="0 0 62 40"><path d="M2 4 C 18 6, 30 30, 56 30 M46 22 L57 30 L47 37"/></svg></div><div class="stats rv d3" id="hstats"></div></div></header>
+<main><section class="sec" id="modes"><div class="note"><b>Read this first.</b> Delays are the ones the live feed reports. For buses and rail they are <b>not independently verified</b>: my own cross-check failed there, while Luas agreed within about a minute mid-journey. Trips beyond ±60 minutes are excluded as likely feed errors. Treat rankings as indicative, not official.</div>
+<h2 class="rv">Mode by mode</h2><p class="mut rv">On time means from 1 minute early to 5 minutes late.</p><div id="mbars" class="rv"></div></section>
+<section class="sec" id="routes"><h2 class="rv">Find your route</h2><p class="mut" id="sub"></p><div class="tabs" id="tabs"></div><div class="cards" id="cards"></div>
+<div class="ctl"><input type="search" id="q" placeholder="Search route, e.g. 46A"><label>Min trips <input type="number" id="min" value="20" min="1" style="width:5em"></label><label><input type="checkbox" id="unrel"> include unreliable routes</label></div>
+<div class="wrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div><div id="detail" hidden></div></section>
+<section class="sec" id="quality"><h2 class="rv" id="quality-h">Data quality</h2><div id="qlist"></div></section></main>
+<footer>Source: National Transport Authority GTFS-Realtime and GTFS data (CC BY 4.0). Independent project, not affiliated with the NTA or any operator. Delay = vehicle time minus timetable, in minutes (positive = late). Luas runs every few minutes, so on-time percentage says less about passenger waiting there.</footer>
+<script>
+
+const D=/*DATA*/;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=v=>v==null?"–":(v>0?"+":"")+v.toFixed(1);
+const $=id=>document.getElementById(id);
+const COLS=[["route","Route"],["used","Trips"],["median","Median delay (min)"],["ontime","On time %"],["late5","Late 5+ min %"]];
+let mode="Bus",key="median",dir=-1,sel=null;
+$("sub").textContent=`${D.meta.trips.toLocaleString()} trips across ${D.meta.dates} service dates (${D.meta.from} to ${D.meta.to}) · ${D.meta.rows.toLocaleString()} log rows · ${D.meta.excluded.toLocaleString()} trips (${D.meta.excl_pct}%) excluded as likely errors · updated ${D.meta.updated}`;
+function tabs(){$("tabs").innerHTML=Object.keys(D.modes).map(m=>`<button class="${m==mode?"on":""}" data-m="${esc(m)}">${esc(m)}</button>`).join("");
+ $("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;sel=null;$("detail").hidden=true;draw()})}
+function cards(){const m=D.modes[mode];$("cards").innerHTML=[[m.trips.toLocaleString(),"usable trips"],[fmt(m.median),"median delay (min)"],[m.ontime+"%","on time"],[m.late+"%","late 5+ min"]].map(c=>`<div class="card"><b>${c[0]}</b><span>${c[1]}</span></div>`).join("")}
+function rows(){const q=$("q").value.trim().toLowerCase(),min=+$("min").value||1,un=$("unrel").checked;
+ let r=D.s.filter(x=>x.mode==mode&&x.used!=null&&x.used>=min&&(un||x.rel)&&x.route.toLowerCase().includes(q));
+ r.sort((a,b)=>(typeof a[key]=="string"?a[key].localeCompare(b[key]):a[key]-b[key])*dir);
+ $("head").innerHTML=COLS.map(c=>`<th data-k="${c[0]}">${c[1]}${c[0]==key?(dir>0?" ▲":" ▼"):""}</th>`).join("");
+ $("head").querySelectorAll("th").forEach(h=>h.onclick=()=>{const k=h.dataset.k;dir=k==key?-dir:(k=="route"?1:-1);key=k;rows()});
+ $("rows").innerHTML=r.slice(0,300).map(x=>`<tr data-r="${esc(x.route)}" class="${sel==x.route?"sel":""}"><td>${esc(x.route)}${x.rel?"":`<span class="badge">${x.ext}% extreme</span>`}</td><td>${x.used}</td><td class="${x.median>5?"late":x.median<-1?"early":""}">${fmt(x.median)}</td><td>${x.ontime.toFixed(1)}</td><td>${x.late5.toFixed(1)}</td></tr>`).join("")||`<tr><td colspan="5" class="mut">No routes match. Try lowering “Min trips”.</td></tr>`;
+ $("rows").querySelectorAll("tr[data-r]").forEach(t=>t.onclick=()=>{sel=t.dataset.r;rows();detail()})}
+function detail(){const h=(D.h[mode+"|"+sel]||[]).slice().sort((a,b)=>a[0]-b[0]),box=$("detail");box.hidden=false;
+ if(!h.length){box.innerHTML=`<b>${esc(sel)}</b><p class="mut">Not enough trips per hour to show a breakdown for this route yet.</p>`;return}
+ const mx=Math.max(5,...h.map(x=>Math.abs(x[2]))),W=640,H=220,z=H/2,bw=W/24;
+ const bars=h.map(x=>{const hh=Math.abs(x[2])/mx*(z-24),y=x[2]>=0?z-hh:z;return `<rect x="${x[0]*bw+3}" y="${y}" width="${bw-6}" height="${Math.max(hh,1)}" rx="2" fill="${x[2]>=0?"var(--late)":"var(--early)"}"><title>${x[0]}:00 · median ${fmt(x[2])} min · ${x[3]}% on time · ${x[1]} trips</title></rect>`}).join("");
+ const lab=[0,6,12,18,23].map(t=>`<text x="${t*bw+bw/2}" y="${H+14}" text-anchor="middle">${t}:00</text>`).join("");
+ box.innerHTML=`<b>${esc(sel)}</b> <span class="mut">· median delay by scheduled start hour (orange = late, green = early; hover for detail)</span><svg viewBox="0 0 ${W} ${H+20}" role="img" aria-label="Median delay by hour for route ${esc(sel)}"><line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--line)"/>${bars}${lab}<text x="2" y="12">+${mx.toFixed(0)} min</text><text x="2" y="${H-2}">−${mx.toFixed(0)} min</text></svg><p class="mut">Hours with fewer than 5 trips are hidden. Based on a few days of data, so single hours can be noisy.</p>`}
+function quality(){const u=D.u.slice(0,8);$("qlist").innerHTML=`<ul><li>${D.meta.unrel} routes are marked <b>unreliable</b> because more than 10% of their trips show impossible delays. They are hidden unless you tick the box above.</li><li>Worst examples (routes with at least 20 trips): ${u.map(x=>`${esc(x.route)} (${x.ext}% of ${x.total})`).join(", ")}.</li><li>Only ${D.meta.dates} service dates have been recorded so far, including partial days and any feed outages. Weekends, weather and school holidays are not yet covered.</li><li>The feed lists some trips with delays of several hours. I could not find the cause, so the ±60 minute cutoff is a judgment call. It also removes the rare genuine long delays, so results are slightly flattering.</li></ul>`}
+function draw(){tabs();cards();rows();quality();if(sel)detail()}
+
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function count(el){const to=+el.dataset.n,d=+el.dataset.d||0;if(reduce){el.textContent=to.toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});return}
+ const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3);el.textContent=(to*e).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});if(k<1)requestAnimationFrame(f)})(t0)}
+function hero(){const b=D.modes.Bus||Object.values(D.modes)[0];
+ $("lead").textContent=`${D.meta.trips.toLocaleString()} real trips from the National Transport Authority’s live feed, ${D.meta.from} to ${D.meta.to}. Here is how punctual each mode is, route by route.`;
+ $("hstats").innerHTML=[[b.ontime,1,"% of buses on time"],[b.median,1,"min median bus delay"],[D.meta.trips,0,"trips analysed"]].map(s=>`<div class="stat"><b data-n="${s[0]}" data-d="${s[1]}">0</b><span>${s[2]}</span></div>`).join("");
+ $("mbars").innerHTML=Object.entries(D.modes).map(([k,m])=>`<div class="mrow"><b>${esc(k)}</b><div class="bar"><i style="--w:${m.ontime}%"></i></div><span>${m.ontime}% on time · median ${fmt(m.median)} min · ${m.trips.toLocaleString()} trips</span></div>`).join("")}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");e.target.querySelectorAll("[data-n]").forEach(count);io.unobserve(e.target)}}),{threshold:.15});
+["q","min","unrel"].forEach(i=>$(i).addEventListener("input",rows));hero();draw();document.querySelectorAll(".rv").forEach(x=>io.observe(x));
+</script></body></html>

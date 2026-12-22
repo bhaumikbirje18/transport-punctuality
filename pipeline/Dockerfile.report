@@ -1,0 +1,5 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir pandas==2.2.3
+WORKDIR /work
+COPY analyze_delays.py build_dashboard.py dashboard_template.html /app/
+CMD ["sh", "-c", "python /app/analyze_delays.py --db data/tfi_trip_updates.db --gtfs GTFS_Realtime --out output && python /app/build_dashboard.py --out-dir output --site site"]

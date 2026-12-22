@@ -1,0 +1,8 @@
+# secrets and data must never be committed
+.env
+*.db
+data/
+output/
+GTFS_Realtime/
+__pycache__/
+.DS_Store
