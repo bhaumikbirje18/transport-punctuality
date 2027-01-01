@@ -20,6 +20,7 @@ Data-quality rules (the live feed contains impossible values such as 6-hour dela
     the statistics, but counted and reported for every route.
   * A route where more than --max-extreme-pct (default 10) percent of trips are extreme
     is marked "unreliable" and left out of the rankings.
+  * The route table also keeps the UNFILTERED median and on-time share, so the effect of the cut-off is visible.
   * Buses, trams and other modes (from route_type in routes.txt) are reported separately.
 """
 import argparse
@@ -131,7 +132,9 @@ def main():
 
     # route-level quality table (all trips) -> decides which routes are reliable
     quality = (last.groupby(["mode", "route"])
-               .agg(trips_total=("delay_s", "size"), trips_extreme=("extreme", "sum"))
+               .agg(trips_total=("delay_s", "size"), trips_extreme=("extreme", "sum"),
+                    median_all_min=("delay_s", lambda d: round(d.median() / 60, 1)),
+                    pct_on_time_all=("delay_s", lambda d: round(100 * ((d >= ON_TIME_EARLY_S) & (d <= ON_TIME_LATE_S)).mean(), 1)))
                .reset_index())
     quality["pct_extreme"] = (100 * quality["trips_extreme"] / quality["trips_total"]).round(1)
     quality["reliable"] = quality["pct_extreme"] <= args.max_extreme_pct
@@ -158,8 +161,11 @@ def main():
     mode_rows = []
     for mode, grp in clean.groupby("mode"):
         s = summarise(grp)
+        allg = last.loc[last["mode"] == mode, "delay_s"]
         mode_rows.append(dict(mode=mode, trips=int(s["trips_used"]), median=s["median_delay_min"],
-                              ontime=s["pct_on_time"], late=s["pct_late_5min_plus"]))
+                              ontime=s["pct_on_time"], late=s["pct_late_5min_plus"],
+                              median_all=round(allg.median() / 60, 1),
+                              ontime_all=round(100 * ((allg >= ON_TIME_EARLY_S) & (allg <= ON_TIME_LATE_S)).mean(), 1)))
         print(f"=== {mode}: {int(s['trips_used']):,} usable trips ===")
         print(f"median delay {s['median_delay_min']} min | on time {s['pct_on_time']}% | "
               f"late 5+ min {s['pct_late_5min_plus']}% | early 1+ min {s['pct_early_1min_plus']}%")

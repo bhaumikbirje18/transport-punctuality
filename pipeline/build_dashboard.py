@@ -15,7 +15,8 @@ def main():
     nn = lambda v: None if pd.isna(v) else float(v)
     rows = [dict(mode=r.mode, route=r.route, total=int(r.trips_total), ext=round(float(r.pct_extreme), 1),
                  rel=bool(r.reliable), used=None if pd.isna(r.trips_used) else int(r.trips_used),
-                 median=nn(r.median_delay_min), ontime=nn(r.pct_on_time), late5=nn(r.pct_late_5min_plus))
+                 median=nn(r.median_delay_min), ontime=nn(r.pct_on_time), late5=nn(r.pct_late_5min_plus),
+                 medAll=nn(getattr(r, "median_all_min", float("nan"))), onAll=nn(getattr(r, "pct_on_time_all", float("nan"))))
             for r in s.itertuples()]
     rows = [x for x in rows if x["used"] is None or x["median"] is not None]
     hh = {}
@@ -25,7 +26,8 @@ def main():
     uu = sorted([dict(route=r.route, ext=round(float(r.pct_extreme), 1), total=int(r.trips_total))
                  for r in u.itertuples() if r.trips_total >= 20], key=lambda x: -x["ext"])
     order = {k: i for i, k in enumerate(["Bus", "Rail", "Tram (Luas)", "Other"])}
-    modes = {r.mode: dict(trips=int(r.trips), median=float(r.median), ontime=float(r.ontime), late=float(r.late))
+    modes = {r.mode: dict(trips=int(r.trips), median=float(r.median), ontime=float(r.ontime), late=float(r.late),
+                            medAll=nn(getattr(r, "median_all", float("nan"))), onAll=nn(getattr(r, "ontime_all", float("nan"))))
              for r in sorted(m.itertuples(), key=lambda r: order.get(r.mode, 9))}
     data = dict(meta=meta, modes=modes, s=rows, h=hh, u=uu)
     tpl = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dashboard_template.html")).read()

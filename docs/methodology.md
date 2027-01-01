@@ -19,6 +19,8 @@ Each poll stores one row per trip: trip and route IDs, scheduled start, the next
 - **Unreliable routes:** routes with more than 10% excluded trips are left out of rankings and listed separately.
 - **Ranking:** by median delay, which is less distorted by glitches than the mean.
 
+Each route row on the dashboard also shows the median without the filter and the share of trips beyond the limit, so readers can see how much the cutoff changes a route's result (suggested by a reader on LinkedIn).
+
 The 60-minute cutoff is a judgment call. It also removes the rare genuine long delays, so results are slightly flattering.
 
 ## Validation attempt
